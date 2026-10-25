@@ -5,6 +5,7 @@ import FormField from "@/Components/FormField";
 import Modal from "@/Components/Modal";
 import PageHeader from "@/Components/PageHeader";
 import PageSection from "@/Components/PageSection";
+import PermissionViewTabs from "@/Components/PermissionViewTabs";
 import { IconAction } from "@/Components/RowActions";
 import { usePermission } from "@/Hooks/usePermission";
 import DashboardLayout from "@/Layouts/DashboardLayout";
@@ -90,17 +91,17 @@ export default function RolePermissionManager({ roles, permissions, allPermissio
                 actions={<Button onClick={() => setIsCreateModalOpen(true)}><Plus className="h-4 w-4" />Buat role baru</Button>}
             />
 
-            <div className="tabs tabs-border mb-4" role="tablist" aria-label="Mode pengaturan izin">
-                <button type="button" role="tab" aria-selected={activeTab === "matrix"} onClick={() => setActiveTab("matrix")} className={`tab min-h-11 ${activeTab === "matrix" ? "tab-active" : ""}`}>Matriks izin</button>
-                <button type="button" role="tab" aria-selected={activeTab === "assign"} onClick={() => setActiveTab("assign")} className={`tab min-h-11 ${activeTab === "assign" ? "tab-active" : ""}`}>Atur izin</button>
-            </div>
+            <PermissionViewTabs value={activeTab} onChange={setActiveTab} id="role-permissions" />
+
+            <div id="role-permissions-panel" role="tabpanel" aria-labelledby={`role-permissions-${activeTab}`}>
 
             {activeTab === "matrix" && (
                 <PageSection>
-                    <label className="mb-4 block w-full sm:max-w-sm">
-                        <span className="mb-1 block text-sm font-medium">Pencarian</span>
-                        <input type="search" className="input min-h-11 w-full" placeholder="Cari izin..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-                    </label>
+                    <div className="mb-4 max-w-sm">
+                        <FormField label="Pencarian">
+                            <input type="search" className="input min-h-11 w-full" placeholder="Cari izin..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                        </FormField>
+                    </div>
                     <DataTable className="[&_td]:align-top">
                         <DataTableHead>
                             <tr>
@@ -189,6 +190,8 @@ export default function RolePermissionManager({ roles, permissions, allPermissio
                     </div>
                 </div>
             )}
+
+            </div>
 
             <Modal
                 show={isCreateModalOpen}

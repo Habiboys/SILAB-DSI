@@ -422,12 +422,9 @@ class Guidebook:
         self.subchapter('Menangani akses dan pengiriman')
         self.bullets(['Jika sesi berakhir, masuk kembali dan periksa apakah tindakan sebelumnya sudah tersimpan.', 'Jika menu atau tombol tidak tersedia, periksa laboratorium, kepengurusan aktif, serta kewenangan akun.', 'Jika jaringan terputus, periksa status data sebelum mengirim ulang agar tidak membuat pengajuan ganda.'])
         self.subchapter('Meminta bantuan')
-        self.paragraph('Jika terjadi error atau kendala saat menggunakan SILAB, hubungi nomor 085142247464 atau kirim email ke nouvalhabibie18@gmail.com. Gunakan format berikut agar masalah dapat ditelusuri.')
-        self.label('Format laporan melalui nomor kontak')
-        self.bullets(['Nama, role, dan jabatan: [identitas pelapor serta jabatan, jika ada]', 'Laboratorium dan periode: [nama laboratorium dan periode kepengurusan]', 'Modul atau halaman: [nama modul dan halaman yang bermasalah]', 'Waktu kejadian: [tanggal dan jam]', 'Langkah sebelum error: [urutan tindakan hingga error muncul]', 'Pesan error: [salin pesan yang tampil]', 'Lampiran: [screenshot error]'])
-        self.label('Format laporan melalui email')
-        self.paragraph('Subjek: [SILAB] Laporan Error - [Nama Modul] - [Nama Pelapor]')
-        self.paragraph('Isi email mengikuti format di atas, dilengkapi screenshot error. Jangan sertakan password, OTP, token, atau cookie sesi; samarkan data pribadi yang tidak diperlukan.')
+        self.paragraph('Jika terjadi error atau kendala saat menggunakan SILAB, hubungi 085142247464 atau email nouvalhabibie18@gmail.com. Jelaskan masalah secara singkat dan sertakan screenshot error.')
+        self.label('Contoh pesan')
+        self.paragraph('Halo, saya [nama]. Saya mengalami kendala di halaman [nama halaman] saat [kegiatan yang dilakukan]. Berikut screenshot errornya. Mohon bantuannya.')
 
     def save(self, path):
         path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)

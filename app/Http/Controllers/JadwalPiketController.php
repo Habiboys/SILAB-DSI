@@ -226,16 +226,14 @@ class JadwalPiketController extends Controller
     }
 
 
-    public function update(Request $request, $id)
+    public function update(Request $request, JadwalPiket $jadwalPiket)
     {
         try {
 
             Log::info('Update request received for jadwal piket', [
-                'id' => $id,
+                'id' => $jadwalPiket->id,
                 'request_data' => $request->all()
             ]);
-
-            $jadwalPiket = JadwalPiket::findOrFail($id);
 
             $validated = $request->validate([
                 'user_id' => 'required|exists:users,id',
@@ -252,7 +250,7 @@ class JadwalPiketController extends Controller
                 ->first();
 
             if (!$kepengurusanUser) {
-                return response()->json(['message' => 'User tidak terdaftar dalam kepengurusan lab yang dipilih.'], 422);
+                throw ValidationException::withMessages(['user_id' => 'User tidak terdaftar dalam kepengurusan lab yang dipilih.']);
             }
 
             $existing = JadwalPiket::where('kepengurusan_user_id', $kepengurusanUser->id)
@@ -262,7 +260,7 @@ class JadwalPiketController extends Controller
                 ->first();
 
             if ($existing) {
-                return response()->json(['message' => 'User sudah memiliki jadwal pada hari yang sama.'], 422);
+                throw ValidationException::withMessages(['user_id' => 'User sudah memiliki jadwal pada hari yang sama.']);
             }
 
             $jadwalPiket->update([
@@ -270,26 +268,23 @@ class JadwalPiketController extends Controller
                 'hari'                 => $validated['hari'],
             ]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Jadwal piket berhasil diperbarui.',
-                'lab_id' => $request->input('lab_id'),
-                'tahun_id' => $request->input('tahun_id'),
-            ]);
+            return redirect()->route('piket.jadwal.index', [
+                'kepengurusan_lab_id' => $jadwalPiket->kepengurusan_lab_id,
+            ])->with('success', 'Jadwal piket berhasil diperbarui.');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Error updating jadwal piket: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Gagal memperbarui jadwal piket: ' . $e->getMessage()
-            ], 500);
+            throw ValidationException::withMessages([
+                'message' => 'Gagal memperbarui jadwal piket: ' . $e->getMessage(),
+            ]);
         }
     }
 
 
-    public function destroy(Request $request, $id)
+    public function destroy(Request $request, JadwalPiket $jadwalPiket)
     {
         try {
-            $jadwalPiket = JadwalPiket::findOrFail($id);
             $jadwalPiket->delete();
 
             return redirect()->back()->with('success', 'Jadwal piket berhasil dihapus.');

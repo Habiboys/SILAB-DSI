@@ -171,7 +171,7 @@ const JadwalPiket = ({
         setIsLoading(true);
 
         const routePath = route("piket.jadwal.update", {
-            id: selectedItem.jadwalId,
+            jadwalPiket: selectedItem.jadwalId,
         });
 
         editForm.put(routePath, {
@@ -187,7 +187,7 @@ const JadwalPiket = ({
 
         setIsLoading(true);
 
-        router.delete(`/piket/jadwal/${selectedItem.jadwalId}`, {
+        router.delete(route("piket.jadwal.destroy", { jadwalPiket: selectedItem.jadwalId }), {
             onSuccess: () => {
                 setIsDeleteModalOpen(false);
                 setIsLoading(false);
