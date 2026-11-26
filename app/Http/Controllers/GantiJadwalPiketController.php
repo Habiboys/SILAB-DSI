@@ -266,6 +266,9 @@ class GantiJadwalPiketController extends Controller
                 'catatan_admin' => 'nullable|string|max:500'
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->header('X-Inertia')) {
+                throw $e;
+            }
             return response()->json([
                 'success' => false,
                 'message' => 'Data tidak valid.',
@@ -283,6 +286,9 @@ class GantiJadwalPiketController extends Controller
             ]);
 
             if ($permintaan->status !== 'pending') {
+                if ($request->header('X-Inertia')) {
+                    return back()->withErrors(['message' => 'Permintaan ini sudah diproses sebelumnya.']);
+                }
                 return response()->json([
                     'success' => false,
                     'message' => 'Permintaan ini sudah diproses sebelumnya.'
@@ -307,6 +313,9 @@ class GantiJadwalPiketController extends Controller
                 ?? $permintaan->periodePiket?->kepengurusan_lab_id;
 
             if (!$hasAllAccess && (!$adminKepLabId || !$requestKepLabId || $requestKepLabId !== $adminKepLabId)) {
+                if ($request->header('X-Inertia')) {
+                    return back()->withErrors(['message' => 'Anda tidak memiliki akses untuk memproses permintaan ini.']);
+                }
                 return response()->json([
                     'success' => false,
                     'message' => 'Anda tidak memiliki akses untuk memproses permintaan ini.'
@@ -317,7 +326,7 @@ class GantiJadwalPiketController extends Controller
                 'status' => $validated['action'] === 'approve' ? 'approved' : 'rejected',
                 'approved_by' => Auth::id(),
                 'approved_at' => now(),
-                'catatan_admin' => $validated['catatan_admin']
+                'catatan_admin' => $validated['catatan_admin'] ?? null
             ]);
 
             Log::info('Ganti jadwal piket request processed', [
@@ -331,6 +340,10 @@ class GantiJadwalPiketController extends Controller
                 ? 'Permintaan ganti jadwal berhasil disetujui.'
                 : 'Permintaan ganti jadwal ditolak.';
 
+            if ($request->header('X-Inertia')) {
+                return back()->with('success', $message);
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => $message,
@@ -338,6 +351,9 @@ class GantiJadwalPiketController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Error in approveReject: ' . $e->getMessage());
+            if ($request->header('X-Inertia')) {
+                return back()->withErrors(['message' => 'Terjadi kesalahan saat memproses permintaan. Silakan coba lagi.']);
+            }
             return response()->json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat memproses permintaan: ' . $e->getMessage()

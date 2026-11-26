@@ -1,6 +1,7 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm } from "@inertiajs/react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import Modal from "../Components/Modal";
 
@@ -9,7 +10,7 @@ const KelolaGantiJadwal = ({ permintaan, periodeAktif, labInfo, flash }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [action, setAction] = useState("");
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, transform, processing, errors, reset } = useForm({
         catatan_admin: "",
     });
 
@@ -66,12 +67,8 @@ const KelolaGantiJadwal = ({ permintaan, periodeAktif, labInfo, flash }) => {
 
         if (!selectedPermintaan) return;
 
-        const actionText = action === "approve" ? "menyetujui" : "menolak";
-
+        transform((values) => ({ ...values, action }));
         post(route("piket.ganti-jadwal.approve", selectedPermintaan.id), {
-            action,
-            catatan_admin: data.catatan_admin,
-        }, {
             preserveScroll: true,
             onSuccess: () => {
 
@@ -79,9 +76,9 @@ const KelolaGantiJadwal = ({ permintaan, periodeAktif, labInfo, flash }) => {
             },
             onError: (err) => {
                 const msg =
-                    err?.message ||
+                    err?.message || err?.action || err?.catatan_admin ||
                     "Anda tidak memiliki akses untuk memproses permintaan ini.";
-
+                toast.error(msg);
             },
         });
     };

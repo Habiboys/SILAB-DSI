@@ -116,12 +116,22 @@ Pastikan di log: supervisord start, nginx + php-fpm running, migrate OK, tidak a
 
 ### Deploy registry Unand (setelah lokal OK)
 
+Jalankan di terminal Bash VM setelah build berhasil. Image lokal aplikasi bernama `silab:latest`, sedangkan face service bernama `silab-silab-face:latest`. Registry memakai repository `silab` dan `silab-face`, masing-masing dengan tag `v1` dan `latest`.
+
+Salin seluruh blok berikut untuk tag dan push kedua image. Rangkaian berhenti jika salah satu command gagal. Tag `v1` dan `latest` akan menunjuk hasil build terbaru setelah push berhasil.
+
 ```bash
-docker tag silab docker-registry.unand.ac.id:8888/silab:v1
-docker tag silab docker-registry.unand.ac.id:8888/silab
-docker push docker-registry.unand.ac.id:8888/silab:v1
-docker push docker-registry.unand.ac.id:8888/silab
+docker tag silab:latest docker-registry.unand.ac.id:8888/silab:v1 && \
+docker tag silab:latest docker-registry.unand.ac.id:8888/silab:latest && \
+docker tag silab-silab-face:latest docker-registry.unand.ac.id:8888/silab-face:v1 && \
+docker tag silab-silab-face:latest docker-registry.unand.ac.id:8888/silab-face:latest && \
+docker push docker-registry.unand.ac.id:8888/silab:v1 && \
+docker push docker-registry.unand.ac.id:8888/silab:latest && \
+docker push docker-registry.unand.ac.id:8888/silab-face:v1 && \
+docker push docker-registry.unand.ac.id:8888/silab-face:latest
 ```
+
+Jika belum build versi terbaru, jalankan `docker compose build silab-app silab-face` dari folder proyek terlebih dahulu. Jika registry meminta autentikasi, jalankan `docker login docker-registry.unand.ac.id:8888` sebelum push.
 
 Di VM: letakkan `silabdbnow.sql` di folder project, import ke `mysql-server` lokal VM, set `.env` DB ke host MySQL tersebut (bukan container).
 
